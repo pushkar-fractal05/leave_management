@@ -5,6 +5,8 @@ from ..extensions import db, cache
 from ..models import LeaveRequest
 from ..utils import current_employee, roles_required
 
+
+#leave workflow
 bp = Blueprint("leaves", __name__, url_prefix="/api/leaves")
 VALID_TYPES = {"Annual", "Casual", "Sick", "Unpaid"}
 
