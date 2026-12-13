@@ -1,0 +1,12 @@
+Flask
+Flask-SQLAlchemy
+Flask-Migrate
+Flask-JWT-Extended
+Flask-Caching
+Flask-Session
+Flask-WTF
+requests
+python-dotenv==1.0.1
+pytest
+pytest-flask
+Flasgger
