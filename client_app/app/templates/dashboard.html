@@ -1,0 +1,16 @@
+{% extends 'base.html' %}{% block title %}Dashboard · LeaveDesk{% endblock %}
+{% block content %}
+<div class="d-flex flex-wrap justify-content-between align-items-center mb-4"><div><h1 class="h2 mb-1">{{ 'Admin dashboard' if user.role == 'Admin' else 'My leave dashboard' }}</h1><p class="text-secondary mb-0">Track requests and manage leave in one place.</p></div><button id="refreshButton" class="btn btn-outline-primary">Refresh requests</button></div>
+{% if user.role == 'Employee' %}
+<div class="card shadow-sm mb-4"><div class="card-body"><h2 class="h5">New leave request</h2>
+<form id="leaveForm" class="row g-3"><div class="col-md-3"><label class="form-label">Leave type</label><select class="form-select" id="leaveType" required><option value="">Choose...</option><option>Annual</option><option>Casual</option><option>Sick</option><option>Unpaid</option></select></div>
+<div class="col-md-3"><label class="form-label">Start date</label><input class="form-control" id="startDate" type="date" required></div><div class="col-md-3"><label class="form-label">End date</label><input class="form-control" id="endDate" type="date" required></div>
+<div class="col-md-3"><label class="form-label">Reason</label><input class="form-control" id="reason" maxlength="1000" required></div><div class="col-12"><button class="btn btn-primary" type="submit">Submit request</button></div></form></div></div>
+{% else %}<div class="d-flex gap-2 mb-3"><select id="statusFilter" class="form-select filter-select"><option value="">All statuses</option><option>Pending</option><option>Approved</option><option>Rejected</option></select></div>{% endif %}
+<div class="row g-3 mb-4" id="summaryCards">
+  <div class="col-md-4"><div class="card shadow-sm"><div class="card-body"><div class="text-secondary small">Pending</div><div class="h3 mb-0" id="pendingCount">0</div></div></div></div>
+  <div class="col-md-4"><div class="card shadow-sm"><div class="card-body"><div class="text-secondary small">Approved</div><div class="h3 mb-0" id="approvedCount">0</div></div></div></div>
+  <div class="col-md-4"><div class="card shadow-sm"><div class="card-body"><div class="text-secondary small">Rejected</div><div class="h3 mb-0" id="rejectedCount">0</div></div></div></div>
+</div>
+<div class="card shadow-sm"><div class="card-body"><div class="d-flex justify-content-between align-items-center"><h2 class="h5 mb-3">Leave requests</h2><span id="loadingLabel" class="small text-secondary"></span></div><div class="table-responsive"><table class="table align-middle"><thead><tr>{% if user.role == 'Admin' %}<th>Employee</th>{% endif %}<th>Type</th><th>Dates</th><th>Reason</th><th>Status</th><th>Admin comment</th><th>Actions</th></tr></thead><tbody id="leaveRows"><tr><td colspan="7" class="text-secondary">Loading...</td></tr></tbody></table></div></div></div>
+{% endblock %}
