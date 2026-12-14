@@ -159,7 +159,7 @@ Tests use temporary SQLite databases and Flask's test clients; they do not start
 
 ## 8. Git branches and commits
 
-The implementation history is organized into local feature branches: `feature/database-models`, `feature/api-auth`, `feature/leave-workflow`, `feature/client-dashboard` and `feature/caching-logging-pytest`. The current local `main` points to the same commit as `feature/caching-logging-pytest`. The configured remote currently has `origin/master`; the feature branches and `main` are local branches, so confirm the intended hosting default branch before publishing or merging.
+The implementation history is organized into local feature branches: `feature/database-models`, `feature/api-auth`, `feature/leave-workflow`, `feature/client-dashboard` and `feature/caching-logging-pytest`. The current local `main` points to the same commit as `feature/caching-logging-pytest`. The configured remote currently has `origin/master`; 
 
 For new work, branch from the agreed integration branch and keep each branch focused:
 
