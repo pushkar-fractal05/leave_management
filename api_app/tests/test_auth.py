@@ -15,3 +15,24 @@ def test_invalid_login_is_rejected(client):
 
 def test_me_requires_valid_token(client):
     assert client.get("/api/auth/me").status_code == 401
+
+
+def test_employee_can_update_own_profile_without_changing_role(client, tokens):
+    response = client.patch(
+        "/api/auth/me",
+        headers={"Authorization": f"Bearer {tokens['employee']}"},
+        json={"full_name": "Updated Employee", "email": "UPDATED@example.com"},
+    )
+    assert response.status_code == 200
+    assert response.get_json()["user"]["full_name"] == "Updated Employee"
+    assert response.get_json()["user"]["email"] == "updated@example.com"
+    assert response.get_json()["user"]["role"] == "Employee"
+
+
+def test_profile_rejects_role_changes(client, tokens):
+    response = client.patch(
+        "/api/auth/me",
+        headers={"Authorization": f"Bearer {tokens['employee']}"},
+        json={"role": "Admin"},
+    )
+    assert response.status_code == 400

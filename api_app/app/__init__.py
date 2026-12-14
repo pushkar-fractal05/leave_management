@@ -27,7 +27,7 @@ def create_app(test_config=None):
     Path(app.instance_path).mkdir(parents=True, exist_ok=True)
     configure_logging(app)
     db.init_app(app)
-    migrate.init_app(app, db, directory=str(Path(__file__).resolve().parents[1] / "migrations"))
+    migrate.init_app(app, db, directory=str(Path(__file__).resolve().parents[2] / "migrations"))
     jwt.init_app(app)
     cache.init_app(app)
     Swagger(app, template={
@@ -38,8 +38,10 @@ def create_app(test_config=None):
 
     from .routes.auth import bp as auth_bp
     from .routes.leaves import bp as leaves_bp
+    from .routes.employees import bp as employees_bp
     app.register_blueprint(auth_bp)
     app.register_blueprint(leaves_bp)
+    app.register_blueprint(employees_bp)
 
     @app.get("/health")
     def health():

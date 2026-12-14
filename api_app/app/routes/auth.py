@@ -2,6 +2,7 @@ from flask import Blueprint, jsonify, request, current_app
 from flask_jwt_extended import create_access_token, jwt_required, get_jwt_identity
 from ..extensions import db
 from ..models import Employee
+from ..utils import current_employee, is_valid_email
 
 bp = Blueprint("auth", __name__, url_prefix="/api/auth")
 
@@ -56,4 +57,47 @@ def me():
     employee = db.session.get(Employee, int(get_jwt_identity()))
     if employee is None or not employee.is_active:
         return jsonify({"error": "Account is unavailable."}), 401
+    return jsonify({"user": employee.to_dict()}), 200
+
+
+@bp.patch("/me")
+@jwt_required()
+def update_me():
+    employee = current_employee()
+    if employee is None or not employee.is_active:
+        return jsonify({"error": "Account is unavailable."}), 401
+    data = request.get_json(silent=True)
+    if not isinstance(data, dict) or not data:
+        return jsonify({"error": "A JSON object with profile fields is required."}), 400
+    allowed = {"full_name", "email", "password"}
+    if set(data) - allowed:
+        return jsonify({"error": "Only full_name, email and password can be updated."}), 400
+
+    updates = {}
+    if "full_name" in data:
+        name = data["full_name"]
+        if not isinstance(name, str) or not name.strip() or len(name.strip()) > 120:
+            return jsonify({"error": "Name must be between 1 and 120 characters."}), 400
+        updates["full_name"] = name.strip()
+    if "email" in data:
+        email = data["email"]
+        if not isinstance(email, str):
+            return jsonify({"error": "A valid email address is required."}), 400
+        email = email.strip().lower()
+        if not is_valid_email(email):
+            return jsonify({"error": "A valid email address is required."}), 400
+        existing = Employee.query.filter(Employee.email == email, Employee.id != employee.id).first()
+        if existing:
+            return jsonify({"error": "An account with that email already exists."}), 409
+        updates["email"] = email
+    if "password" in data:
+        password = data["password"]
+        if not isinstance(password, str) or not 12 <= len(password) <= 128:
+            return jsonify({"error": "Password must be between 12 and 128 characters."}), 400
+        employee.set_password(password)
+
+    for field, value in updates.items():
+        setattr(employee, field, value)
+    db.session.commit()
+    current_app.logger.info("Profile updated employee_id=%s", employee.id)
     return jsonify({"user": employee.to_dict()}), 200

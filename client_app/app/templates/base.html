@@ -10,7 +10,7 @@
 <body data-role="{{ session.get('user', {}).get('role', '') }}">
 <nav class="navbar navbar-expand-lg navbar-dark bg-dark"><div class="container">
   <a class="navbar-brand" href="/">LeaveDesk</a>
-  {% if session.get('user') %}<div class="d-flex align-items-center gap-3 text-white"><span>{{ session['user']['full_name'] }} · {{ session['user']['role'] }}</span><button id="logoutButton" class="btn btn-outline-light btn-sm">Logout</button></div>{% endif %}
+  {% if session.get('user') %}<div class="d-flex align-items-center gap-3 text-white"><span id="navIdentity">{{ session['user']['full_name'] }} · {{ session['user']['role'] }}</span><button id="logoutButton" class="btn btn-outline-light btn-sm">Logout</button></div>{% endif %}
 </div></nav>
 <main class="container py-4">{% block content %}{% endblock %}</main>
 <div id="toastArea" class="toast-area" aria-live="polite"></div>

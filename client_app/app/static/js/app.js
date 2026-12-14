@@ -1,6 +1,9 @@
 (function ($) {
   const csrf = $('meta[name="csrf-token"]').attr('content');
   $.ajaxSetup({ headers: { 'X-CSRFToken': csrf } });
+  $(document).ajaxComplete(function (event, xhr) {
+    if (xhr.getResponseHeader('X-Session-Expired') === '1') window.location.replace('/login');
+  });
   function showMessage(message, isError) {
     const node = $('<div>').addClass('toast-message').text(message);
     if (isError) node.css('background', '#9b1c1c');
@@ -18,7 +21,7 @@
       $('#pendingCount').text(data.items.filter(x => x.status === 'Pending').length);
       $('#approvedCount').text(data.items.filter(x => x.status === 'Approved').length);
       $('#rejectedCount').text(data.items.filter(x => x.status === 'Rejected').length);
-      if (!data.items.length) { rows.append($('<tr>').append($('<td colspan="7">').addClass('text-secondary').text('No leave requests found.'))); }
+      if (!data.items.length) { rows.append($('<tr>').append($('<td>').attr('colspan', $('#leaveRows').closest('table').find('thead th').length).addClass('text-secondary').text('No leave requests found.'))); }
       data.items.forEach(function (item) {
         const tr = $('<tr>');
         if (item.employee_name) tr.append($('<td>').text(item.employee_name));
@@ -74,5 +77,34 @@
   });
   $('#refreshButton, #statusFilter').on('click change', loadLeaves);
   $('#logoutButton').on('click', function () { $.post('/logout').done(() => { window.location.href = '/login'; }); });
+  $('#profileForm').on('submit', function (event) {
+    event.preventDefault(); const button = $(this).find('button[type="submit"]'); button.prop('disabled', true).text('Saving...');
+    const payload = { full_name: $('#profileName').val(), email: $('#profileEmail').val() };
+    if ($('#profilePassword').val()) payload.password = $('#profilePassword').val();
+    $.ajax({ url: '/client-api/profile', method: 'PATCH', contentType: 'application/json', data: JSON.stringify(payload) })
+      .done(data => { $('#profileName').val(data.user.full_name); $('#profileEmail').val(data.user.email); $('#profilePassword').val(''); $('#navIdentity').text(data.user.full_name + ' · ' + data.user.role); $('#profileMessage').text('Profile saved.').removeClass('text-danger').addClass('text-success'); showMessage('Profile saved.'); })
+      .fail(xhr => $('#profileMessage').text(apiError(xhr)).removeClass('text-success').addClass('text-danger'))
+      .always(() => button.prop('disabled', false).text('Save profile'));
+  });
+  function loadEmployees() {
+    $.getJSON('/client-api/employees').done(function (data) {
+      const rows = $('#employeeRows').empty();
+      data.items.forEach(employee => {
+        const row = $('<tr>');
+        row.append($('<td>').text(employee.id), $('<td>').text(employee.full_name), $('<td>').text(employee.email), $('<td>').text(employee.role), $('<td>').text(employee.is_active ? 'Active' : 'Inactive'));
+        rows.append(row);
+      });
+      if (!data.items.length) rows.append($('<tr>').append($('<td colspan="5">').addClass('text-secondary').text('No employees found.')));
+    }).fail(xhr => showMessage(apiError(xhr), true));
+  }
+  $('#employeeForm').on('submit', function (event) {
+    event.preventDefault(); const button = $(this).find('button[type="submit"]'); button.prop('disabled', true).text('Creating...');
+    const payload = { full_name: $('#employeeName').val(), email: $('#employeeEmail').val(), password: $('#employeePassword').val() };
+    $.ajax({ url: '/client-api/employees', method: 'POST', contentType: 'application/json', data: JSON.stringify(payload) })
+      .done(() => { this.reset(); showMessage('Employee account created.'); loadEmployees(); })
+      .fail(xhr => showMessage(apiError(xhr), true))
+      .always(() => button.prop('disabled', false).text('Create employee'));
+  });
+  if ($('#employeeRows').length) loadEmployees();
   if ($('#leaveRows').length) { window.USER_ROLE = document.body.dataset.role || ''; loadLeaves(); }
 })(jQuery);
